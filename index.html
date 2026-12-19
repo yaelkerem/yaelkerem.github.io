@@ -108,7 +108,7 @@ dialog{border:0;border-radius:20px;padding:0;width:min(720px,calc(100% - 24px));
 dialog[open]{display:flex}
 dialog::backdrop{background:rgb(70 15 45 / .5)}
 .rhead{display:flex;gap:12px;align-items:flex-start;padding:20px 22px 12px;border-bottom:1px solid var(--line)}
-.rhead h3{flex:1;font-size:clamp(22px,3vw,28px);color:var(--wine)}
+.rt{flex:1}#rdate{margin:4px 0 0;font-size:15px;color:var(--soft)}.rhead h3{font-size:clamp(22px,3vw,28px);color:var(--wine)}
 :root[data-theme=dark] .rhead h3{color:#f6a9cc}
 #rclose{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--blush);color:var(--ink);font-size:18px;cursor:pointer}
 #rbody{overflow-y:auto;padding:16px 22px;line-height:1.75}
@@ -226,7 +226,7 @@ footer.band{font-size:16.5px!important}
 <footer class="band">יעל כרם · טיפול זוגי, טיפול פרטני והדרכת הורים</footer>
 
 <dialog id="reader" aria-labelledby="rtitle">
- <div class="rhead"><h3 id="rtitle"></h3><button id="rclose" type="button" aria-label="סגירה">✕</button></div>
+ <div class="rhead"><div class="rt"><h3 id="rtitle"></h3><p id="rdate"></p></div><button id="rclose" type="button" aria-label="סגירה">✕</button></div>
  <div id="rbody"></div>
  <p class="rfoot">יעל כרם · <a href="#contact" id="rcontact">צרו קשר</a></p>
 </dialog>
@@ -235,34 +235,18 @@ footer.band{font-size:16.5px!important}
 <script>
 {
  const topics=[["couples","זוגיות"],["young","הורות לילדים צעירים"],["teens","הורות למתבגרים"],["family","יחסים במשפחה ובכלל"]];
- const fb=[
-  ["couples","איך עובד טיפול זוגי ממוקד רגש (EFT)?","https://www.facebook.com/share/p/19UEtadjYz/"],
-  ["couples","תיקוף: מרכיב הקסם בהורות ובזוגיות","https://www.facebook.com/share/p/18WhL8pEAp/"],
-  ["couples","1000 מילים על דיפרנציאציה","https://www.facebook.com/share/p/14P9CQD1pUw/"],
-  ["young","מבוכה כואבת: מה למדתי משיעורי הגרמנית","https://www.facebook.com/share/p/1Hk875TmLW/"],
-  ["young","חוק שימור האושר","https://www.facebook.com/share/p/1CEFEuBaQF/"],
-  ["young","אין פג תוקף ללתת תוקף","https://www.facebook.com/share/p/1PbZ8W3c2G/"],
-  ["teens","מבט אחר ואופטימי על התוקפנות","https://www.facebook.com/share/p/16cEbKLLu9/"],
-  ["teens","על בריונות בקרב בנות","https://www.facebook.com/share/p/17mLpy9hDG/"],
-  ["teens","ללמוד לחפש את הטוב: איך מעודדים","https://www.facebook.com/share/p/1Dy4sDQVeV/"],
-  ["family","כשהמשפחה מתנתקת: על ניתוק קשר בין בוגרים צעירים להוריהם","https://www.facebook.com/share/p/1GpL8AoGGd/"],
-  ["family","על דיבור מאחורי הגב","https://www.facebook.com/share/p/1H2zVtZ9ot/"],
-  ["family","איך לחיות חיים עם פחות חרטה","https://www.facebook.com/share/p/1Gscw3rj7H/"],
-  ["family","יכולה לבד זה יכולה גם ביחד","https://www.facebook.com/share/1Czts586dt/"],
-  ["family","איך להרגיש הרבה יותר טוב","https://www.facebook.com/share/p/186cPUZGcn/"]
- ];
  const texts=window.POSTS||[];
  const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const short=d=>(d||"").replace(/^\d+ ב/,"");
  document.getElementById("postlist").innerHTML=topics.map(([k,g])=>{
-  const inSite=texts.map((p,i)=>[p,i]).filter(([p])=>p.topic===k).map(([p,i])=>`<li><a href="#posts" data-i="${i}">${esc(p.title)}<span>לקריאה</span></a></li>`);
-  const out=fb.filter(f=>f[0]===k).map(([,t,u])=>`<li><a href="${esc(u)}">${esc(t)}<span>בפייסבוק</span></a></li>`);
-  return `<li class="grp"><h4>${esc(g)}</h4><ul class="posts">${inSite.concat(out).join("")}</ul></li>`;
+  const items=texts.map((p,i)=>[p,i]).filter(([p])=>p.topic===k).map(([p,i])=>`<li><a href="#posts" data-i="${i}">${esc(p.title)}<span>${p.date?esc(short(p.date)):"לקריאה"}</span></a></li>`);
+  return `<li class="grp"><h4>${esc(g)}</h4><ul class="posts">${items.join("")}</ul></li>`;
  }).join("");
  const dlg=document.getElementById("reader");
  document.getElementById("postlist").addEventListener("click",e=>{
   const a=e.target.closest("a[data-i]");if(!a)return;e.preventDefault();
   const p=texts[+a.dataset.i];
-  document.getElementById("rtitle").textContent=p.title;
+  document.getElementById("rtitle").textContent=p.title;document.getElementById("rdate").textContent=p.date?"פורסם בפייסבוק ב־"+p.date:"פורסם בפייסבוק";
   const b=document.getElementById("rbody");b.textContent="";
   p.paras.forEach(t=>{const el=document.createElement("p");el.textContent=t;b.appendChild(el)});
   dlg.showModal();b.scrollTop=0;
